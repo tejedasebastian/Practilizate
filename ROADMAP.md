@@ -248,8 +248,8 @@ y se pueden presentar en una entrevista sin edición manual.
 - [x] `SPECS`, `ROADMAP`, `CODESTYLE`, `AGENTS` revisados.
 - [x] E2E desde cero con PostgreSQL limpio (21 tests).
 - [x] CI configurado con PostgreSQL 17, ruff y `pytest tests/e2e`.
-- [x] Bundle local `dist/practilizate-v1.0.0.zip` con
-      `.xlsx`, `.xlsm`, `.html`, `.csv`, PBIP y `MANIFEST.sha256`.
+- [x] Bundle local `dist/practilizate-v1.0.0.zip` con muestra sintética
+      (`.xlsx`, `.xlsm`, `.html`, `.csv`), PBIP y `MANIFEST.sha256`.
 - [x] Tag local `v1.0.0`.
 - [x] Demo de 8 minutos en `docs/demo.md`.
 
