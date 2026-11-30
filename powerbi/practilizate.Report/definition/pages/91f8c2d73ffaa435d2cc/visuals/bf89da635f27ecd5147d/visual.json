@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "bf89da635f27ecd5147d",
   "position": {
     "x": 800,
@@ -28,6 +28,7 @@
               },
               "queryRef": "Carreras.career_name",
               "nativeQueryRef": "career_name",
+              "active": true,
               "displayName": "Carrera"
             }
           ]

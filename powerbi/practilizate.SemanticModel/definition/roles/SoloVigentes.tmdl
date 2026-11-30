@@ -1,0 +1,9 @@
+/// Rol RLS de ejemplo: solo ofertas vigentes.
+role SoloVigentes
+	modelPermission: read
+
+	tablePermission Ofertas = [status] = "active"
+		metadataPermission: read
+
+	annotation PBI_Id = b64c0fcbd4124b0d9b0fee86e8a8dd31
+

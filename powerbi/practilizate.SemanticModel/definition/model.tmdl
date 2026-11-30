@@ -6,8 +6,13 @@ model practilizate
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_ProTooling = ["MCP-PBIModeling"]
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
 
+annotation PBI_QueryOrder = ["Idioma","Ofertas","Carreras","Habilidades","Calidad","Metadatos","Estado","DataFolder"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+ref table Calendario
 ref table Idioma
 ref table Ofertas
 ref table Carreras
@@ -15,4 +20,10 @@ ref table Habilidades
 ref table Calidad
 ref table Metadatos
 ref table Estado
+ref table DateTableTemplate_83505184-650a-4138-8bde-6cb32a67f341
+ref table LocalDateTable_91f8ce02-888a-4777-93ea-2bf2f1c1b2e7
+
+ref role SoloVigentes
+
+ref cultureInfo en-US
 

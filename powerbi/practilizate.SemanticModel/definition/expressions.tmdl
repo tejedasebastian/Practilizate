@@ -4,3 +4,5 @@
 expression DataFolder = "data\processed" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: edf9518d-0445-4459-a642-2a2a12b384e3
 
+	annotation PBI_ResultType = Text
+

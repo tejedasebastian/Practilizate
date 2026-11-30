@@ -92,6 +92,120 @@ table Ofertas
 		displayFolder: Idioma
 		lineageTag: d611deaa-2fe9-4d69-a047-3f5aeaf37b7b
 
+	/// Posición de cada empresa según cantidad de ofertas.
+	measure 'Ranking Empresas' = RANKX(ALL('Ofertas'[company]), [Total Ofertas], , DESC, DENSE)
+		formatString: #,##0
+		displayFolder: Analitica
+		lineageTag: dff4f5e5-7ba0-4ed3-b968-01f450709728
+
+	/// Mediana de la subvención mensual.
+	measure 'Subvención Mediana' = MEDIAN('Ofertas'[salary_amount])
+		formatString: "S/ "#,0.00
+		displayFolder: Analitica
+		lineageTag: af6636a5-ee42-4140-9d9d-e533a40b65b4
+
+	/// Percentil 90 de la subvención mensual.
+	measure 'Subvención Percentil 90' = PERCENTILE.INC('Ofertas'[salary_amount], 0.9)
+		formatString: "S/ "#,0.00
+		displayFolder: Analitica
+		lineageTag: d0889f89-3558-4072-ba67-4cee18ea9fbe
+
+	/// Participación de ofertas vigentes sobre el total.
+	measure '% Vigentes' = DIVIDE([Vigentes], [Total Ofertas])
+		formatString: 0.0%
+		displayFolder: Analitica
+		lineageTag: 373e88ba-a140-4c2a-a17e-66487114bf2c
+
+	/// Ofertas concentradas en las 10 empresas con más avisos.
+	measure 'Ofertas Top 10 Empresas' = CALCULATE([Total Ofertas], TOPN(10, ALL('Ofertas'[company]), [Total Ofertas], DESC))
+		formatString: #,##0
+		displayFolder: Analitica
+		lineageTag: 2efc9af3-24ea-4761-8ad3-6dc1ae6d9ab7
+
+	/// Percentil 10 de calidad; útil para detectar ofertas deficientes.
+	measure 'Calidad Percentil 10' = PERCENTILE.INC('Ofertas'[quality_score], 0.1)
+		formatString: 0.0%
+		displayFolder: Analitica
+		lineageTag: 783fa02b-abd9-469a-813d-5f8139e006d3
+
+	/// Empresas que publicaron al menos una subvención.
+	measure 'Empresas con Subvención' = CALCULATE(DISTINCTCOUNT('Ofertas'[company]), NOT ISBLANK('Ofertas'[salary_amount]))
+		formatString: #,##0
+		displayFolder: Analitica
+		lineageTag: 9ea0e4bb-0504-4567-8a9f-2883f21a59d0
+
+	/// Diferencia entre promedio y mediana; mide el efecto de valores atípicos.
+	measure 'Brecha Subvención vs Mediana' = [Subvención Promedio] - [Subvención Mediana]
+		formatString: "S/ "#,0.00
+		displayFolder: Analitica
+		lineageTag: 27fa9410-8d58-482e-9eb1-7bfd31a74e0b
+
+	/// Ofertas acumuladas en el año del calendario.
+	measure 'Ofertas YTD' = TOTALYTD([Total Ofertas], 'Calendario'[Fecha])
+		formatString: #,##0
+		displayFolder: Analitica
+		lineageTag: 9b2a6f5e-1c4d-4e8a-9f3b-7a1c2d3e4f01
+
+	/// Ofertas del mes anterior al último mes visible.
+	measure 'Ofertas Mes Anterior' =
+			CALCULATE(
+			    [Total Ofertas],
+			    DATEADD('Calendario'[Fecha], -1, MONTH)
+			)
+		formatString: #,##0
+		displayFolder: Analitica
+		lineageTag: 9b2a6f5e-1c4d-4e8a-9f3b-7a1c2d3e4f02
+
+	/// Variación porcentual contra el mes anterior.
+	measure 'Variación MoM' =
+			DIVIDE(
+			    [Total Ofertas] - [Ofertas Mes Anterior],
+			    [Ofertas Mes Anterior]
+			)
+		formatString: 0.0%
+		displayFolder: Analitica
+		lineageTag: 9b2a6f5e-1c4d-4e8a-9f3b-7a1c2d3e4f03
+
+	/// Ofertas de la ventana móvil de tres meses.
+	measure 'Ofertas Últimos 3 Meses' =
+			CALCULATE(
+			    [Total Ofertas],
+			    DATESINPERIOD('Calendario'[Fecha], MAX('Calendario'[Fecha]), -3, MONTH)
+			)
+		formatString: #,##0
+		displayFolder: Analitica
+		lineageTag: 9b2a6f5e-1c4d-4e8a-9f3b-7a1c2d3e4f04
+
+	/// Mediana de subvención acumulada en el año.
+	measure 'Subvención Mediana YTD' =
+			CALCULATE(
+			    [Subvención Mediana],
+			    DATESYTD('Calendario'[Fecha])
+			)
+		formatString: "S/ "#,0.00
+		displayFolder: Analitica
+		lineageTag: 9b2a6f5e-1c4d-4e8a-9f3b-7a1c2d3e4f05
+
+	/// Participación de ofertas que declaran subvención.
+	measure '% Ofertas con Subvención' =
+			DIVIDE(
+			    CALCULATE([Total Ofertas], NOT ISBLANK('Ofertas'[salary_amount])),
+			    [Total Ofertas]
+			)
+		formatString: 0.0%
+		displayFolder: Analitica
+		lineageTag: 9b2a6f5e-1c4d-4e8a-9f3b-7a1c2d3e4f06
+
+	/// Ofertas agrupadas por la fecha límite, usando la relación inactiva.
+	measure 'Ofertas por Vencimiento' =
+			CALCULATE(
+			    [Total Ofertas],
+			    USERELATIONSHIP('Calendario'[Fecha], 'Ofertas'[deadline_at])
+			)
+		formatString: #,##0
+		displayFolder: Analitica
+		lineageTag: 9b2a6f5e-1c4d-4e8a-9f3b-7a1c2d3e4f07
+
 	column offer_id
 		dataType: string
 		isHidden
@@ -170,17 +284,21 @@ table Ofertas
 
 	column published_at
 		dataType: dateTime
-		formatString: dd/mm/yyyy
+		formatString: Long Date
 		lineageTag: 5a722c6e-c75f-4dd7-8825-abea4c1ddff2
 		summarizeBy: none
 		sourceColumn: published_at
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column deadline_at
 		dataType: dateTime
-		formatString: dd/mm/yyyy
+		formatString: Long Date
 		lineageTag: 333f92a1-3648-4cb2-8c49-ce188e2127fc
 		summarizeBy: none
 		sourceColumn: deadline_at
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column status
 		dataType: string
@@ -240,6 +358,14 @@ table Ofertas
 		lineageTag: f2d8137a-0648-47d3-9d2d-0a1b65b4e752
 		summarizeBy: none
 		sourceColumn: days_to_deadline
+
+	column url
+		dataType: string
+		lineageTag: d701d85d-b582-442e-a01a-b21d74aac28b
+		summarizeBy: none
+		sourceColumn: url
+
+		annotation SummarizationSetBy = Automatic
 
 	partition Ofertas = m
 		mode: import

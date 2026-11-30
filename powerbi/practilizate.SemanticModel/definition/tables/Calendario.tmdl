@@ -1,0 +1,77 @@
+/// Calendario continuo para inteligencia de tiempo.
+table Calendario
+	lineageTag: 3f5a4f6e-6a1a-4c2b-9b8e-2d7e4a8c1f01
+	dataCategory: Time
+
+	/// Fecha diaria; llave de la tabla.
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: b77e37fd-6b1d-4259-acca-3c8aaf924d20
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fecha]
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Anio
+		dataType: int64
+		formatString: 0
+		lineageTag: 268d3261-8e95-480b-b42e-5982aad4f902
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Anio]
+
+	column Mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 01452709-637d-425e-993e-0ef84319e0ec
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes]
+
+	column MesNombre
+		dataType: string
+		lineageTag: 0a41e9be-4655-4d13-b902-8a05bc899595
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MesNombre]
+		sortByColumn: Mes
+
+	column Trimestre
+		dataType: string
+		lineageTag: 90a37df2-5d9a-4c5d-bc71-cd8a0a7d1612
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+	column AnioMes
+		dataType: string
+		lineageTag: 4f36726b-25c6-4ebb-ab8f-21760b76f177
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [AnioMes]
+
+	column Semana
+		dataType: int64
+		formatString: 0
+		lineageTag: 5cc607b6-d81d-4529-bc23-3262aa4bf6a6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Semana]
+
+	partition Calendario = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(
+				    CALENDAR(DATE(2026, 7, 1), DATE(2026, 12, 31)),
+				    "Fecha", [Date],
+				    "Anio", YEAR([Date]),
+				    "Mes", MONTH([Date]),
+				    "MesNombre", FORMAT([Date], "MMM"),
+				    "Trimestre", "T" & QUARTER([Date]),
+				    "AnioMes", FORMAT([Date], "yyyy-MM"),
+				    "Semana", WEEKNUM([Date], 2)
+				)
+

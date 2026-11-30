@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "e0aff3c49a7a2829e06e",
   "position": {
     "x": 24,
@@ -114,13 +114,6 @@
                       "Value": "'#1F2937'"
                     }
                   }
-                }
-              }
-            },
-            "labelPrecision": {
-              "expr": {
-                "Literal": {
-                  "Value": "0"
                 }
               }
             }

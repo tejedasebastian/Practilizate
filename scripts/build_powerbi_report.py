@@ -811,8 +811,15 @@ def slicer(
     }
 
 
-def page_payload(page_id: str, display_name: str) -> dict:
-    return {
+def page_payload(
+    page_id: str,
+    display_name: str,
+    *,
+    binding: dict | None = None,
+    hidden: bool = False,
+    filter_config: dict | None = None,
+) -> dict:
+    payload = {
         "$schema": SCHEMA_PAGE,
         "name": page_id,
         "displayName": display_name,
@@ -830,16 +837,40 @@ def page_payload(page_id: str, display_name: str) -> dict:
             ]
         },
     }
+    if binding is not None:
+        payload["pageBinding"] = binding
+    if hidden:
+        payload["visibility"] = "HiddenInViewMode"
+    if filter_config is not None:
+        payload["filterConfig"] = filter_config
+    return payload
 
 
-def write_page(display_name: str, visuals: list[dict]) -> str:
+def write_page(
+    display_name: str,
+    visuals: list[dict],
+    *,
+    binding: dict | None = None,
+    hidden: bool = False,
+    filter_config: dict | None = None,
+) -> str:
     page_id = digest(f"page:{display_name}")
     page_dir = PAGES_DIR / page_id
     if page_dir.exists():
         shutil.rmtree(page_dir)
     page_dir.mkdir(parents=True)
     (page_dir / "page.json").write_text(
-        json.dumps(page_payload(page_id, display_name), ensure_ascii=False, indent=2),
+        json.dumps(
+            page_payload(
+                page_id,
+                display_name,
+                binding=binding,
+                hidden=hidden,
+                filter_config=filter_config,
+            ),
+            ensure_ascii=False,
+            indent=2,
+        ),
         encoding="utf-8",
         newline="\n",
     )
@@ -1439,6 +1470,238 @@ def build_help() -> list[dict]:
     ]
 
 
+def drill_filter() -> dict:
+    return {
+        "name": "FilterDrillCompany",
+        "field": field_ref("Ofertas", "company")["field"],
+        "type": "Categorical",
+        "filter": {
+            "Version": 2,
+            "From": [{"Name": "o", "Entity": "Ofertas", "Type": 0}],
+            "Where": [],
+        },
+    }
+
+
+def build_detail() -> list[dict]:
+    page = "Detalle por empresa"
+    return [
+        header(
+            digest(f"{page}:header"),
+            "Detalle por empresa",
+            "Página de exploración: se abre con clic derecho → Ver detalles sobre una empresa",
+        ),
+        textbox(
+            digest(f"{page}:intro"),
+            24,
+            88,
+            1232,
+            56,
+            [
+                paragraph(
+                    text_run(
+                        "Usa esta página para revisar las ofertas de una empresa sin perder el contexto. "
+                        "La tabla responde al filtro de perforación (drillthrough) de la empresa seleccionada.",
+                        size=10,
+                    )
+                )
+            ],
+            order=1,
+            padding=12,
+        ),
+        card(
+            digest(f"{page}:kpi1"),
+            24,
+            160,
+            296,
+            92,
+            "Ofertas",
+            "Total Ofertas",
+            "Ofertas · Offers",
+            order=2,
+        ),
+        card(
+            digest(f"{page}:kpi2"),
+            336,
+            160,
+            296,
+            92,
+            "Ofertas",
+            "Subvención Promedio",
+            "Subvención · Salary",
+            order=3,
+        ),
+        card(
+            digest(f"{page}:kpi3"),
+            648,
+            160,
+            296,
+            92,
+            "Ofertas",
+            "Por Vencer",
+            "Por vencer · Expiring",
+            order=4,
+            color=AMBER,
+        ),
+        card(
+            digest(f"{page}:kpi4"),
+            960,
+            160,
+            296,
+            92,
+            "Ofertas",
+            "Calidad Promedio",
+            "Calidad · Quality",
+            order=5,
+            color=GREEN,
+        ),
+        table_visual(
+            digest(f"{page}:table"),
+            24,
+            272,
+            1232,
+            388,
+            "Ofertas de la empresa",
+            [
+                column("Ofertas", "title"),
+                column("Ofertas", "company"),
+                column("Ofertas", "deadline_at"),
+                column("Ofertas", "salary_amount"),
+                column("Estado", "label_es"),
+            ],
+            order=6,
+            sort=sort_by_field("Ofertas", "deadline_at", "Ascending"),
+        ),
+        updated_card(page),
+        footer(digest(f"{page}:footer")),
+    ]
+
+
+def build_performance() -> list[dict]:
+    page = "Rendimiento"
+    metrics = [
+        ("31.2 ms", "Scan secuencial", "389,000 filas sintéticas"),
+        ("0.08 ms", "Index scan", "Índice (status, deadline_at)"),
+        ("3.4 s", "E2E completo", "PostgreSQL limpio"),
+    ]
+    visuals = [
+        header(
+            digest(f"{page}:header"),
+            "Rendimiento",
+            "El benchmark se ejecuta en una tabla temporal y no modifica el modelo",
+        ),
+    ]
+    for index, (value, label, detail) in enumerate(metrics):
+        visuals.append(
+            textbox(
+                digest(f"{page}:metric{index}"),
+                24 + index * 416,
+                120,
+                392,
+                150,
+                [
+                    paragraph(text_run(value, size=30, color=NAVY, bold=True)),
+                    paragraph(text_run(label, size=12, color=INK, bold=True)),
+                    paragraph(text_run(detail, size=10, color=GREY)),
+                ],
+                order=1 + index,
+                background=LIGHT_BLUE,
+                border=False,
+                padding=16,
+            )
+        )
+    visuals += [
+        textbox(
+            digest(f"{page}:notes"),
+            24,
+            300,
+            1232,
+            340,
+            [
+                paragraph(text_run("Qué se midió", size=14, color=NAVY, bold=True)),
+                paragraph(
+                    text_run(
+                        "La consulta filtra estado y rango de vencimiento. En la tabla base "
+                        "PostgreSQL elige un scan secuencial porque hay 389 filas; el benchmark "
+                        "replica la tabla 1,000 veces para evaluar el índice a escala.",
+                        size=10,
+                    )
+                ),
+                paragraph(
+                    text_run(
+                        "El índice compuesto reduce el tiempo de 31.2 ms a 0.08 ms en el "
+                        "escenario de 389,000 filas. El resultado se documenta en "
+                        "docs/sql-analytics.md y se regenera con scripts/run_sql_analytics.py.",
+                        size=10,
+                    )
+                ),
+                paragraph(
+                    text_run(
+                        "El E2E completo corre contra PostgreSQL y fixtures deterministas; "
+                        "no depende del sitio público.",
+                        size=10,
+                    )
+                ),
+            ],
+            order=4,
+            padding=16,
+        ),
+        updated_card(page),
+        footer(digest(f"{page}:footer")),
+    ]
+    return visuals
+
+
+def write_bookmarks() -> list[str]:
+    bookmarks_dir = REPORT_DIR / "definition" / "bookmarks"
+    if bookmarks_dir.exists():
+        shutil.rmtree(bookmarks_dir)
+    bookmarks_dir.mkdir(parents=True)
+    entries = []
+    for display_name, page_name in (
+        ("Resumen ejecutivo", "Resumen ejecutivo"),
+        ("Rendimiento", "Rendimiento"),
+    ):
+        name = digest(f"bookmark:{display_name}")
+        page_id = digest(f"page:{page_name}")
+        payload = {
+            "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+            "displayName": display_name,
+            "name": name,
+            "options": {
+                "targetVisualNames": [],
+                "suppressData": True,
+                "suppressDisplay": True,
+                "suppressActiveSection": False,
+                "applyOnlyToTargetVisuals": False,
+            },
+            "explorationState": {
+                "version": "1.3",
+                "activeSection": page_id,
+                "sections": {},
+            },
+        }
+        (bookmarks_dir / f"{name}.bookmark.json").write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+            newline="\n",
+        )
+        entries.append({"name": name})
+    (bookmarks_dir / "bookmarks.json").write_text(
+        json.dumps(
+            {
+                "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+                "items": entries,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+        newline="\n",
+    )
+    return [entry["name"] for entry in entries]
+
+
 def theme() -> tuple[str, dict]:
     data_colors = [AMBER, GREY, RED, GREEN, NAVY, BLUE, "#8FAADC", "#A9D18E", "#F4B183", "#9E480E"]
     name_base = "PractilizateTheme"
@@ -1646,14 +1909,41 @@ def main() -> None:
             shutil.rmtree(stale)
 
     pages = [
-        ("Resumen ejecutivo", build_executive()),
-        ("Habilidades", build_skills()),
-        ("Empresas", build_companies()),
-        ("Vencimientos", build_deadlines()),
-        ("Calidad", build_quality()),
-        ("Cómo leer", build_help()),
+        ("Resumen ejecutivo", build_executive(), None, False, None),
+        ("Habilidades", build_skills(), None, False, None),
+        ("Empresas", build_companies(), None, False, None),
+        ("Vencimientos", build_deadlines(), None, False, None),
+        ("Calidad", build_quality(), None, False, None),
+        ("Cómo leer", build_help(), None, False, None),
+        (
+            "Detalle por empresa",
+            build_detail(),
+            {
+                "name": "drill-company",
+                "type": "Drillthrough",
+                "parameters": [
+                    {
+                        "name": "Empresa",
+                        "fieldExpr": field_ref("Ofertas", "company")["field"],
+                        "boundFilter": "FilterDrillCompany",
+                    }
+                ],
+            },
+            True,
+            {"filters": [drill_filter()]},
+        ),
+        ("Rendimiento", build_performance(), None, False, None),
     ]
-    page_ids = [write_page(name, visuals) for name, visuals in pages]
+    page_ids = [
+        write_page(
+            name,
+            visuals,
+            binding=binding,
+            hidden=hidden,
+            filter_config=filter_config,
+        )
+        for name, visuals, binding, hidden, filter_config in pages
+    ]
     (PAGES_DIR / "pages.json").write_text(
         json.dumps(
             {
@@ -1732,7 +2022,8 @@ def main() -> None:
     )
     ensure_project_schemas()
     normalize_visuals()
-    sys.stdout.write(f"pages={len(page_ids)} theme={theme_name}\n")
+    bookmarks = write_bookmarks()
+    sys.stdout.write(f"pages={len(page_ids)} bookmarks={len(bookmarks)} theme={theme_name}\n")
 
 
 if __name__ == "__main__":

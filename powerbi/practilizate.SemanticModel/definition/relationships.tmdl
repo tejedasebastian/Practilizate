@@ -12,3 +12,17 @@ relationship OfertasToEstado
 	fromColumn: Ofertas.status
 	toColumn: Estado.status
 
+relationship CalendarioToOfertasPublicado
+	fromColumn: Ofertas.published_at
+	toColumn: Calendario.Fecha
+
+relationship CalendarioToOfertasVencimiento
+	isActive: false
+	fromColumn: Ofertas.deadline_at
+	toColumn: Calendario.Fecha
+
+relationship ebf5788c-fef5-433b-a978-6744d9cfffe8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Metadatos.as_of
+	toColumn: LocalDateTable_91f8ce02-888a-4777-93ea-2bf2f1c1b2e7.Date
+

@@ -22,10 +22,17 @@ table Metadatos
 
 	column as_of
 		dataType: dateTime
-		formatString: dd/mm/yyyy
+		formatString: Long Date
 		lineageTag: b4583c00-3dc6-4aa5-b1b1-9ab48907a26f
 		summarizeBy: none
 		sourceColumn: as_of
+
+		variation Variation
+			isDefault
+			relationship: ebf5788c-fef5-433b-a978-6744d9cfffe8
+			defaultHierarchy: LocalDateTable_91f8ce02-888a-4777-93ea-2bf2f1c1b2e7.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column generated_at
 		dataType: string
@@ -37,52 +44,68 @@ table Metadatos
 	column runtime_seconds
 		dataType: double
 		lineageTag: eda02eca-ddf9-4992-a8f2-2996c6cc4e1a
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: runtime_seconds
+
+		annotation SummarizationSetBy = Automatic
 
 	column offers
 		dataType: int64
 		lineageTag: 187f9c57-72b0-4063-9047-94b2643ab6aa
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: offers
+
+		annotation SummarizationSetBy = Automatic
 
 	column companies
 		dataType: int64
 		lineageTag: f8791a47-4564-4cbb-b07e-e3c60c5332a5
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: companies
+
+		annotation SummarizationSetBy = Automatic
 
 	column careers
 		dataType: int64
 		lineageTag: 67a9f7e1-6cec-4261-900f-b8a86c3f4269
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: careers
+
+		annotation SummarizationSetBy = Automatic
 
 	column skills
 		dataType: int64
 		lineageTag: 6ca0d82a-b066-4283-ab6e-9688386c22c1
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: skills
+
+		annotation SummarizationSetBy = Automatic
 
 	column quality_score
 		dataType: double
 		formatString: 0.0%
 		lineageTag: ea3eba37-e523-4ddb-ac9b-507a644708bb
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: quality_score
+
+		annotation SummarizationSetBy = Automatic
 
 	column expiring
 		dataType: int64
 		lineageTag: 1610ee28-1708-43dd-90a4-9302acc22644
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: expiring
+
+		annotation SummarizationSetBy = Automatic
 
 	column salary_average
 		dataType: double
 		formatString: "S/ "#,0.00
 		lineageTag: 6d19bbb9-ff8d-427b-9532-2877235e6fec
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: salary_average
+
+		annotation SummarizationSetBy = Automatic
 
 	column last_updated
 		dataType: string

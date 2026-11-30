@@ -4,7 +4,7 @@
 
 Practilizate convierte avisos públicos de prácticas en un producto de datos reproducible: un modelo estrella validado en PostgreSQL, un dashboard en Power BI, un libro Excel, un reporte HTML portátil y un informe de calidad de datos.
 
-> **Estado:** v0.1.3. El repositorio incluye el pipeline, el esquema PostgreSQL, los fixtures sintéticos, el proyecto bilingüe de Power BI (PBIP) y capturas agregadas. Los entregables Excel, HTML y CSV se generan en cada ejecución y **no** se versionan. Una muestra sintética generada desde los fixtures está adjunta al [release v0.1.3](https://github.com/tejedasebastian/Practilizate/releases/tag/v0.1.3).
+> **Estado:** v1.0.0 con snapshot live (`live-20261029`). El repositorio incluye el pipeline, el modelo estrella, el panel Excel, el reporte Power BI de 8 páginas, el SQL analítico, el informe Word, el deck PowerPoint, el reporte HTML y los artefactos E2E. Los entregables live se generan en cada ejecución y **no** se versionan; el [release v1.0.0](https://github.com/tejedasebastian/Practilizate/releases/tag/v1.0.0) adjunta una muestra sintética generada desde los fixtures.
 > **English:** [README.md](README.md)
 
 ## Por qué Practilizate
@@ -32,6 +32,21 @@ El análisis inicial de 73 ofertas era solo de Ingeniería de Sistemas en Lima. 
 - Reporte HTML offline con búsqueda, filtros y toggle español/inglés.
 - Test E2E repetible con artefacto y manifiesto.
 - Documentación bilingüe.
+
+## Documentación
+
+- [SPECS.md](SPECS.md): alcance, modelo de datos, reglas de calidad y criterios de
+  aceptación.
+- [ROADMAP.md](ROADMAP.md): fases, checkpoints y definición de terminado.
+- [CODESTYLE.md](CODESTYLE.md): estilo de Python, SQL, Excel, Power BI y tests.
+- [AGENTS.md](AGENTS.md): proceso de trabajo para agentes y reglas de calidad.
+- [docs/excel-powerbi.md](docs/excel-powerbi.md): panel de Excel y modelo Power BI.
+- [docs/sql-analytics.md](docs/sql-analytics.md): consultas, benchmark y resultados.
+- [docs/insights.md](docs/insights.md): hallazgos estadísticos y limitaciones.
+- [docs/informe-practilizate.docx](docs/informe-practilizate.docx): informe Word.
+- [docs/practilizate-demo.pptx](docs/practilizate-demo.pptx): deck PowerPoint.
+- [docs/demo.md](docs/demo.md): guion de demo de 8 minutos.
+- [CHANGELOG.md](CHANGELOG.md) y [RELEASE_NOTES.md](RELEASE_NOTES.md): release v1.0.0.
 
 ## Arquitectura
 
@@ -64,6 +79,8 @@ practicas.pe
 
 ![Resumen ejecutivo en Excel](docs/assets/excel-summary.png)
 
+![Panel analítico en Excel](docs/assets/excel-dashboard.png)
+
 ![Informe de calidad de datos](docs/assets/quality-report.png)
 
 ![Reporte HTML portátil](docs/assets/html-report.png)
@@ -71,14 +88,16 @@ practicas.pe
 - Dashboard en español: `docs/assets/dashboard-es.png`
 - Dashboard en inglés: `docs/assets/dashboard-en.png`
 - Resumen Excel: `docs/assets/excel-summary.png`
+- Panel analítico en Excel: `docs/assets/excel-dashboard.png`
 - Informe de calidad: `docs/assets/quality-report.png`
 - Reporte HTML portátil (vista agregada): `docs/assets/html-report.png`
 
 ¿Quieres los archivos reales? Descarga la muestra sintética del
-[release v0.1.3](https://github.com/tejedasebastian/Practilizate/releases/tag/v0.1.3):
+[release v1.0.0](https://github.com/tejedasebastian/Practilizate/releases/tag/v1.0.0):
 
 - `practilizate-synthetic.html` — reporte autocontenido.
 - `practilizate-synthetic.xlsx` — libro Excel.
+- `practilizate-panel-synthetic.xlsm` — panel con tablas dinámicas y macros.
 - `dashboard_dataset-synthetic.csv` — dataset del dashboard.
 
 La muestra se genera desde `data/fixtures/` con `--as-of 2026-10-29` y no
@@ -127,7 +146,7 @@ filtro de carreras del sitio (65 carreras en la fecha del snapshot).
 **1. Revisar el resultado sin instalar nada**
 
 Descarga la muestra sintética del
-[release v0.1.3](https://github.com/tejedasebastian/Practilizate/releases/tag/v0.1.3)
+[release v1.0.0](https://github.com/tejedasebastian/Practilizate/releases/tag/v1.0.0)
 y abre `practilizate-synthetic.html` en cualquier navegador: es un solo archivo
 sin dependencias externas. Las capturas de `docs/assets/` muestran la vista
 agregada. Para revisar la definición del reporte, abre
@@ -172,11 +191,13 @@ usa fixtures y nunca llama al sitio público.
 
 Abre `powerbi/practilizate.pbip` en Power BI Desktop y guárdalo como `.pbix` si lo necesitas.
 
-- v0.1 usa `data/processed/dashboard_dataset.csv` y los CSV de soporte para que sea portable.
+- El modelo usa `data/processed/dashboard_dataset.csv` y los CSV de soporte para que sea portable.
 - El modelo lee el snapshot mediante el parámetro `DataFolder`. Su valor por defecto es la ruta relativa al repositorio `data\processed`; en Power BI Desktop configúralo con la ruta absoluta de tu clon antes de actualizar (el conector de archivos no resuelve rutas relativas de forma fiable).
-- Las seis páginas cubren resumen ejecutivo, habilidades, empresas y subvenciones, vencimientos, calidad y una guía bilingüe.
-- El reporte incluye toggle ES/EN (tabla `Idioma` y medidas `SWITCH`), texto alternativo, colores accesibles, pie de fuente y botón `Limpiar filtros`.
+- Las ocho páginas cubren resumen ejecutivo, habilidades, empresas y subvenciones, vencimientos, calidad, guía bilingüe, detalle por empresa (drillthrough) y rendimiento.
+- El reporte incluye toggle ES/EN (tabla `Idioma` y medidas `SWITCH`), texto alternativo, colores accesibles, pie de fuente, bookmarks y botón `Limpiar filtros`.
+- El modelo incluye 34 medidas DAX (15 en la carpeta `Analitica`, con `RANKX`, `MEDIAN`, `PERCENTILE.INC`, `TOPN`, `DIVIDE`, `TOTALYTD`, `DATEADD` y `DATESINPERIOD`), una tabla de fechas marcada como calendario y el rol RLS `SoloVigentes`.
 - PostgreSQL queda como fuente opcional en vivo para analistas que prefieran SQL.
+- Ver [docs/excel-powerbi.md](docs/excel-powerbi.md) para el panel y [docs/sql-analytics.md](docs/sql-analytics.md) para el SQL analítico.
 
 ## Excel
 
@@ -190,6 +211,40 @@ El libro se genera en `data/processed/practilizate.xlsx` e incluye:
 - `Calidad`
 - `Diccionario`
 - `Listas`
+
+### Panel analítico
+
+El script `scripts/build_excel_panel.py` genera
+`data/processed/practilizate_analitica.xlsm` con:
+
+- `Skills_Long` y `Carreras_Long` (tablas largas para análisis multivalor).
+- 3 tablas dinámicas, 3 gráficos, 5 KPI cards y 3 segmentaciones.
+- Consultas Power Query `Ofertas_PQ` y `Skills_PQ`.
+- Módulo VBA embebido `ModPractilizate` para refrescar, exportar a PDF y
+  filtrar; el fuente queda en `excel/vba/ModPractilizate.bas`.
+- 13 hojas en total, sin modificar el `.xlsx` original.
+
+```powershell
+python scripts/build_excel_panel.py
+```
+
+Requiere Excel instalado. El `.xlsx` original no se modifica. Ver
+[docs/excel-powerbi.md](docs/excel-powerbi.md).
+
+## SQL, análisis y documentos
+
+- `sql/analytics/` contiene vistas, función de ranking, trigger de auditoría,
+  vistas materializadas y un benchmark con `EXPLAIN (ANALYZE, BUFFERS)`.
+  Se ejecuta con `python scripts/run_sql_analytics.py` y deja resultados en
+  `docs/sql-analytics.md` y `artifacts/analytics/`.
+- `scripts/run_market_analysis.py` calcula estadística descriptiva, intervalos
+  bootstrap, pruebas de asociación, concentración y un pronóstico semanal con
+  backtesting. Genera `docs/insights.md`, figuras y la notebook
+  `notebooks/03_market_analysis.ipynb`.
+- `scripts/build_reports.py` genera el informe Word
+  (`docs/informe-practilizate.docx`) y el deck PowerPoint
+  (`docs/practilizate-demo.pptx`) usando las cifras del snapshot.
+- Las figuras y verificaciones quedan en `artifacts/analytics/`.
 
 ## Reporte HTML portátil
 
@@ -230,7 +285,7 @@ artifacts/e2e/
 ```
 
 `artifacts/e2e/` se genera y está en `.gitignore`; CI lo sube como artefacto de
-workflow. El release v0.1.3 adjunta una muestra sintética más pequeña (HTML,
+workflow. El release v1.0.0 adjunta una muestra sintética más pequeña (HTML,
 XLSX, CSV) generada desde los fixtures, no el snapshot live.
 
 ## Resultados
@@ -282,7 +337,7 @@ Practilizate/
 
 ## Limitaciones
 
-- v0.1 cubre Lima y prácticas preprofesionales.
+- El alcance cubre Lima y prácticas preprofesionales.
 - Los avisos pueden no publicar sueldo, fecha límite o requisitos detallados. En
   el snapshot live, 233 de 389 ofertas no publican subvención.
 - El léxico de habilidades cubre 24 habilidades canónicas; 113 ofertas live

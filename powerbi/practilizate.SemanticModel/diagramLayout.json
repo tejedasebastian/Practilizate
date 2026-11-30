@@ -98,6 +98,19 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1654.3555076421617,
+            "y": 247.08683639685324
+          },
+          "nodeIndex": "Calendario",
+          "nodeLineageTag": "3f5a4f6e-6a1a-4c2b-9b8e-2d7e4a8c1f01",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "Todas las tablas",
